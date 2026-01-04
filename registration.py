@@ -3,113 +3,105 @@ from streamlit_gsheets import GSheetsConnection
 import pandas as pd
 import datetime
 
-# වෙබ් අඩවියේ මූලික සැකසුම්
-st.set_page_config(page_title="Premium User Portal", page_icon="🚀", layout="wide")
+# වෙබ් අඩවියේ මූලික සැකසුම් (Education Theme)
+st.set_page_config(page_title="Smart Learning Academy", page_icon="🎓", layout="wide")
 
-# --- CUSTOM CSS (වෙබ් අඩවිය ලස්සන කිරීමට) ---
+# --- CUSTOM CSS (අධ්‍යාපනික පෙනුමක් ලබා දීමට) ---
 st.markdown("""
     <style>
     .main {
-        background-color: #f5f7f9;
+        background-color: #f0f4f8;
     }
     .stButton>button {
         width: 100%;
-        border-radius: 5px;
+        border-radius: 10px;
         height: 3em;
-        background-color: #007bff;
+        background-color: #2c3e50;
         color: white;
         font-weight: bold;
+        border: none;
     }
-    .stTextInput>div>div>input {
-        border-radius: 5px;
+    .stButton>button:hover {
+        background-color: #34495e;
     }
-    .login-header {
+    .header-text {
         text-align: center;
-        color: #1E1E1E;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #1a5276;
+        font-family: 'Arial', sans-serif;
     }
     </style>
     """, unsafe_allow_html=True)
 
-# Google Sheet එකට සම්බන්ධ වීම
-# SHEET_URL එක පසුව මෙතනට ලබා දෙන්න
-SHEET_URL = "ඔයාගේ_GOOGLE_SHEET_LINK_එක_මෙතනට_දාන්න"
-
+# --- GOOGLE SHEET CONNECTION ---
+SHEET_URL = "https://docs.google.com/spreadsheets/d/1ixduO140X1VneMF6NGHUvqfQKYGYF9ApJBF-7Ct7W_E/edit?usp=sharing"
 conn = st.connection("gsheets", type=GSheetsConnection)
 
-# දත්ත කියවීම (Error Handling සමඟ)
 try:
     df = conn.read(spreadsheet=SHEET_URL)
-except:
-    df = pd.DataFrame(columns=["Username", "Password", "Full_Name", "Email", "Phone", "Bio", "Registered_Date"])
+except Exception:
+    df = pd.DataFrame(columns=["Username", "Password", "Full_Name", "Email", "Phone", "Grade/Course", "Registered_Date"])
 
-# --- SIDEBAR NAVIGATION ---
+# --- SIDEBAR ---
 with st.sidebar:
-    st.image("https://www.w3schools.com/howto/img_avatar.png", width=100) # පසුව ඔයාගේ logo එක දාන්න
-    st.title("Main Menu")
-    choice = st.radio("Go to", ["Home", "Login", "Sign Up"])
+    st.markdown("## 🎓 Academy Menu")
+    choice = st.radio("Navigation", ["Home", "Student Login", "Register (Sign Up)"])
+    st.divider()
+    st.info("ඔබේ ඉගෙනුම් ගමන අදම ආරම්භ කරන්න.")
 
 # --- HOME PAGE ---
 if choice == "Home":
-    st.markdown("<h1 class='login-header'>Welcome to Premium Marketplace</h1>", unsafe_allow_html=True)
-    st.image("https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800", use_container_width=True)
-    st.write("Join our community to start selling and buying products worldwide.")
+    st.markdown("<h1 class='header-text'>Smart Learning Academy</h1>", unsafe_allow_html=True)
+    st.markdown("<h3 style='text-align: center;'>ඔබේ අනාගතය වෙනුවෙන් හොඳම අධ්‍යාපනය</h3>", unsafe_allow_html=True)
+    # අධ්‍යාපනයට ගැලපෙන පින්තූරයක්
+    st.image("https://images.unsplash.com/photo-1523050853051-be991f93302d?w=1200", use_container_width=True)
+    st.write("අපගේ පාඨමාලා හරහා ඔබට අවශ්‍ය දැනුම සහ කුසලතා වර්ධනය කරගන්න. සියලුම පාඩම් මාලාවන් දැන් අන්තර්ජාලය ඔස්සේ ලබාගත හැක.")
 
-# --- SIGN UP PAGE ---
-elif choice == "Sign Up":
-    st.markdown("<h1 class='login-header'>Create Your Professional Account</h1>", unsafe_allow_html=True)
+# --- SIGN UP PAGE (ශිෂ්‍ය ලියාපදිංචිය) ---
+elif choice == "Register (Sign Up)":
+    st.markdown("<h1 class='header-text'>නව ශිෂ්‍ය ලියාපදිංචිය</h1>", unsafe_allow_html=True)
     
-    col1, col2 = st.columns(2)
-    
-    with st.container():
+    with st.form("student_reg"):
+        col1, col2 = st.columns(2)
         with col1:
-            new_user = st.text_input("Username *")
-            new_password = st.text_input("Password *", type='password')
-            full_name = st.text_input("Full Name *")
-        
+            u_name = st.text_input("Username *")
+            u_pwd = st.text_input("Password *", type='password')
+            f_name = st.text_input("Full Name (සම්පූර්ණ නම) *")
         with col2:
-            email = st.text_input("Email Address *")
-            phone = st.text_input("Phone Number")
-            bio = st.text_area("Business Description / Bio")
+            u_email = st.text_input("Email (ඊමේල් ලිපිනය) *")
+            u_phone = st.text_input("Phone (දුරකථන අංකය)")
+            u_grade = st.selectbox("Grade / Course", ["Grade 10", "Grade 11", "A/L", "Other Courses"])
             
-        if st.button("Register Account"):
-            if new_user and new_password and full_name and email:
-                # දත්ත පේළිය සෑදීම
-                new_entry = pd.DataFrame([{
-                    "Username": new_user,
-                    "Password": new_password,
-                    "Full_Name": full_name,
-                    "Email": email,
-                    "Phone": phone,
-                    "Bio": bio,
+        submit = st.form_submit_button("දැන් ලියාපදිංචි වන්න")
+        
+        if submit:
+            if u_name and u_pwd and f_name and u_email:
+                new_row = pd.DataFrame([{
+                    "Username": u_name,
+                    "Password": u_pwd,
+                    "Full_Name": f_name,
+                    "Email": u_email,
+                    "Phone": u_phone,
+                    "Grade/Course": u_grade,
                     "Registered_Date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 }])
-                
-                # දත්ත එකතු කර Sheet එකට යැවීම
-                updated_df = pd.concat([df, new_entry], ignore_index=True)
+                updated_df = pd.concat([df, new_row], ignore_index=True)
                 conn.update(spreadsheet=SHEET_URL, data=updated_df)
-                
-                st.success(f"Congratulations {full_name}! Your account has been created successfully.")
-                st.balloons() # ලස්සනට balloons යනවා celebrate කරන්න
+                st.success(f"නියමයි {f_name}! ඔබ සාර්ථකව ලියාපදිංචි වුණා.")
+                st.balloons()
             else:
-                st.error("Please fill all the required (*) fields.")
+                st.error("කරුණාකර සියලුම තොරතුරු ඇතුළත් කරන්න.")
 
 # --- LOGIN PAGE ---
-elif choice == "Login":
-    st.markdown("<h1 class='login-header'>Member Login</h1>", unsafe_allow_html=True)
+elif choice == "Student Login":
+    st.markdown("<h1 class='header-text'>ශිෂ්‍ය පිවිසුම</h1>", unsafe_allow_html=True)
+    l_user = st.text_input("Username")
+    l_pwd = st.text_input("Password", type='password')
     
-    left_co, cent_co, last_co = st.columns(3)
-    with cent_co:
-        user = st.text_input("Username")
-        pwd = st.text_input("Password", type='password')
-        if st.button("Login"):
-            # දත්ත පරීක්ෂාව
-            if not df.empty:
-                check = df[(df['Username'] == user) & (df['Password'] == pwd)]
-                if not check.empty:
-                    st.success(f"Welcome back, {check.iloc[0]['Full_Name']}!")
-                    st.info(f"Email: {check.iloc[0]['Email']}")
-                else:
-                    st.error("Invalid Username or Password")
+    if st.button("Login"):
+        if not df.empty:
+            res = df[(df['Username'] == l_user) & (df['Password'] == l_pwd)]
+            if not res.empty:
+                st.success(f"Welcome back, {res.iloc[0]['Full_Name']}!")
+                st.info(f"ඔබේ පාඨමාලාව: {res.iloc[0]['Grade/Course']}")
             else:
-                st.error("No users registered yet.")
+                st.error("Username හෝ Password වැරදියි.")
